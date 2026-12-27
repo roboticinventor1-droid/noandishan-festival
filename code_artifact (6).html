@@ -1,0 +1,2339 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه هشتمین جشنواره علمی - پژوهشی | پژوهش‌سرای نواندیشان</title>
+    <!-- فونت فارسی Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- کتابخانه Chart.js برای نمودارهای تعاملی داشبورد مدیریتی -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        /* ================= متغیرهای طراحی و پالت رنگی ================= */
+        :root {
+            --bg-deep: #060b19;
+            --bg-navy: #0a1128;
+            --gold-primary: #d4af37;
+            --gold-light: #f5d76e;
+            --gold-bright: #fff3b0;
+            --gold-dark: #9e7e1b;
+
+            /* رنگ‌های اختصاصی هر مقطع تحصیلی */
+            --lvl-elem: #06b6d4;    /* ابتدایی: فیروزه‌ای */
+            --lvl-mid1: #d4af37;    /* متوسطه اول: طلایی */
+            --lvl-mid2: #10b981;    /* متوسطه دوم: زمردی */
+            --lvl-tech: #f59e0b;    /* فنی: کهربایی */
+
+            --glass-bg: rgba(13, 23, 48, 0.68);
+            --glass-bg-hover: rgba(18, 32, 66, 0.84);
+            --glass-border: rgba(212, 175, 55, 0.24);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, transparent 48%),
+                radial-gradient(circle at 12% 35%, rgba(6, 182, 212, 0.10) 0%, transparent 42%),
+                radial-gradient(circle at 88% 75%, rgba(16, 185, 129, 0.08) 0%, transparent 44%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 18px 16px 48px;
+        }
+
+        /* ================= نوار سوییچ حالت (دانش‌آموزی / مدیریتی) ================= */
+        .top-mode-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            background: rgba(10, 17, 40, 0.78);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            border-radius: 16px;
+            padding: 10px 16px;
+        }
+
+        .update-badge {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .update-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--lvl-mid2);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
+        }
+
+        .mode-switch {
+            display: inline-flex;
+            background: rgba(6, 11, 25, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 9px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.22s ease;
+        }
+
+        .mode-btn:hover { color: #ffffff; }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-primary), var(--gold-dark));
+            color: #060b19;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.32);
+        }
+
+        /* ================= هدر لوکس ================= */
+        .hero-header {
+            background: linear-gradient(160deg, rgba(16, 28, 58, 0.88) 0%, rgba(7, 13, 29, 0.94) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.38);
+            border-radius: 24px;
+            padding: 26px 22px 22px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(245, 215, 110, 0.25);
+            margin-bottom: 20px;
+        }
+
+        .hero-header::before {
+            content: "";
+            position: absolute;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            height: 240px;
+            background: radial-gradient(ellipse, rgba(212, 175, 55, 0.18), transparent 70%);
+            pointer-events: none;
+        }
+
+        .logo-frame {
+            width: 112px;
+            height: 112px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary), var(--gold-dark), var(--gold-light));
+            box-shadow: 0 0 32px rgba(212, 175, 55, 0.42), 0 12px 24px rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            transition: transform 0.25s ease;
+            position: relative;
+            z-index: 1;
+            outline: none;
+        }
+
+        .logo-frame:hover, .logo-frame:focus-visible {
+            transform: scale(1.04);
+            box-shadow: 0 0 0 3px rgba(245, 215, 110, 0.55), 0 0 32px rgba(212, 175, 55, 0.55);
+        }
+
+        .logo-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            background: var(--bg-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .logo-hint {
+            position: absolute;
+            bottom: 0;
+            inset-inline: 0;
+            background: rgba(6, 11, 25, 0.88);
+            color: var(--gold-light);
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 3px 0;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .logo-frame:hover .logo-hint, .logo-frame:focus-visible .logo-hint { opacity: 1; }
+
+        .org-title {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--gold-light);
+            margin-bottom: 5px;
+        }
+
+        .main-title {
+            font-size: clamp(20px, 3vw, 31px);
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .slogan-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            max-width: 660px;
+            margin: 0 auto;
+        }
+
+        .slogan-line {
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(90deg, transparent, var(--gold-primary), var(--gold-light));
+        }
+
+        .slogan-line.left {
+            background: linear-gradient(270deg, transparent, var(--gold-primary), var(--gold-light));
+        }
+
+        .slogan-diamond {
+            width: 8px;
+            height: 8px;
+            background: var(--gold-light);
+            transform: rotate(45deg);
+            box-shadow: 0 0 10px rgba(245, 215, 110, 0.8);
+        }
+
+        .slogan-text {
+            font-size: clamp(18px, 2.5vw, 25px);
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff6cc 0%, #d4af37 48%, #f5d76e 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            white-space: nowrap;
+        }
+
+        /* ================= نوار ناوبری بخش‌های دانش‌آموزی ================= */
+        .nav-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 9px;
+            margin-bottom: 22px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            padding: 10px 16px;
+            border-radius: 11px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.05); }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.08));
+            color: var(--gold-bright);
+            border-color: rgba(212, 175, 55, 0.55);
+            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.18);
+        }
+
+        .nav-badge {
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+        }
+
+        .nav-btn.active .nav-badge {
+            background: var(--gold-primary);
+            color: #060b19;
+            font-weight: 800;
+        }
+
+        /* ================= نمایش بخش‌ها ================= */
+        .section-view {
+            display: none;
+            animation: fadeSlide 0.3s ease forwards;
+        }
+
+        .section-view.active { display: block; }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= صفحه اصلی: انتخاب مقطع با رنگ مستقل ================= */
+        .welcome-banner {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .welcome-banner h2 {
+            font-size: clamp(19px, 2.6vw, 26px);
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .welcome-banner p {
+            color: var(--text-muted);
+            font-size: 14px;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .level-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .level-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--accent, var(--gold-primary));
+            border-radius: 22px;
+            padding: 24px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-card:hover {
+            transform: translateY(-6px);
+            background: var(--glass-bg-hover);
+            border-color: var(--accent);
+            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.48), 0 0 24px color-mix(in srgb, var(--accent) 26%, transparent);
+        }
+
+        .level-icon {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: color-mix(in srgb, var(--accent) 16%, transparent);
+            color: var(--accent);
+            border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+        }
+
+        .level-name {
+            font-size: 20px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .level-count {
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .level-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .level-cta {
+            margin-top: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--accent) 18%, transparent);
+            color: var(--accent);
+            font-size: 12.5px;
+            font-weight: 800;
+            border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .quick-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.22s ease;
+        }
+
+        .quick-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(245, 215, 110, 0.55);
+            background: var(--glass-bg-hover);
+        }
+
+        .qc-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: rgba(212, 175, 55, 0.14);
+            color: var(--gold-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .qc-title { font-size: 14.5px; font-weight: 800; color: #ffffff; }
+        .qc-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+        /* ================= نوار جست‌وجو و فیلتر چسبان (Sticky) ================= */
+        .controls-panel {
+            position: sticky;
+            top: 10px;
+            z-index: 40;
+            background: rgba(10, 17, 40, 0.92);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(212, 175, 55, 0.34);
+            border-radius: 18px;
+            padding: 15px 16px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+        }
+
+        .controls-top {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 220px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: rgba(6, 11, 25, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 11px;
+            padding: 10px 40px 10px 14px;
+            color: #ffffff;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-box input:focus { border-color: var(--gold-light); }
+
+        .search-box svg {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold-light);
+            pointer-events: none;
+        }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .filter-select {
+            background: rgba(6, 11, 25, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: #ffffff;
+            padding: 9px 12px;
+            border-radius: 11px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 12.5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-primary), var(--gold-dark));
+            color: #060b19;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 11px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.28);
+            transition: transform 0.2s ease;
+        }
+
+        .btn-gold:hover { transform: translateY(-1px); }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline:hover { border-color: var(--gold-primary); color: var(--gold-bright); }
+
+        .btn-outline.active {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--gold-bright);
+            border-color: var(--gold-primary);
+        }
+
+        .level-pills-row, .chips-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .chip {
+            background: rgba(6, 11, 25, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .chip:hover { border-color: rgba(212, 175, 55, 0.45); color: #ffffff; }
+
+        .chip.active {
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-dark));
+            color: #060b19;
+            border-color: var(--gold-light);
+            font-weight: 800;
+        }
+
+        .results-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .results-meta strong { color: var(--gold-light); }
+
+        /* ================= کارت‌های تعاملی گرایش‌ها ================= */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .item-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: 4px solid var(--card-accent, var(--gold-primary));
+            border-radius: 17px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .item-card:hover {
+            transform: translateY(-3px);
+            background: var(--glass-bg-hover);
+            border-color: color-mix(in srgb, var(--card-accent, var(--gold-primary)) 65%, transparent);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-field-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+
+        .card-actions-mini {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .mini-icon-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mini-icon-btn:hover { color: #ffffff; border-color: var(--gold-primary); }
+        .mini-icon-btn.bookmarked {
+            background: rgba(212, 175, 55, 0.22);
+            color: var(--gold-light);
+            border-color: var(--gold-primary);
+        }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        .card-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .level-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--card-accent) 16%, transparent);
+            color: var(--card-accent);
+            border: 1px solid color-mix(in srgb, var(--card-accent) 35%, transparent);
+        }
+
+        .status-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        .status-badge.solo-only { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .status-badge.solo-or-team { background: rgba(6, 182, 212, 0.16); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.35); }
+        .status-badge.team-opt { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.35); }
+        .status-badge.team-req { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .details-link-btn {
+            width: 100%;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            color: var(--gold-bright);
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .details-link-btn:hover {
+            background: rgba(212, 175, 55, 0.22);
+            border-color: var(--gold-light);
+        }
+
+        /* ================= شیوه‌نامه‌ها و راهنماها ================= */
+        .guidelines-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .guideline-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .guideline-card:hover { transform: translateY(-2px); border-color: var(--gold-light); }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+        }
+
+        .step-item:last-child { border-bottom: none; }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+            color: #060b19;
+            font-weight: 900;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ================= پنل شیشه‌ای عمومی، KPI و نمودارها ================= */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--gold-bright);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-top: 3px solid var(--kpi-color, var(--gold-primary));
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+        .kpi-value { font-size: 30px; font-weight: 900; color: #ffffff; line-height: 1.1; }
+        .kpi-sub { font-size: 11px; color: var(--kpi-color, var(--gold-light)); font-weight: 600; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .chart-box { position: relative; height: 300px; width: 100%; }
+
+        /* ================= جداول ================= */
+        .table-wrap { overflow-x: auto; }
+
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: right;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13px;
+        }
+
+        th { background: rgba(212, 175, 55, 0.12); color: var(--gold-light); font-weight: 800; }
+        tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+        .num-pill {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        /* ================= FAQ و QR ================= */
+        .faq-item {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .faq-item:last-child { border-bottom: none; }
+
+        .faq-q {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 14px 4px;
+            text-align: right;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .faq-a {
+            display: none;
+            padding: 0 4px 14px;
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.75;
+        }
+
+        .faq-item.open .faq-a { display: block; }
+
+        /* ================= فوتر ارتباطی ================= */
+        .app-footer {
+            margin-top: 28px;
+            background: linear-gradient(180deg, rgba(10, 17, 40, 0.85), rgba(6, 11, 25, 0.96));
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            border-radius: 20px;
+            padding: 20px 22px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .footer-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .footer-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.28);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+        }
+
+        .footer-card:hover {
+            transform: translateY(-3px);
+            background: rgba(212, 175, 55, 0.09);
+            border-color: var(--gold-light);
+        }
+
+        .fc-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .fc-icon.shad { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
+        .fc-icon.eitaa { background: linear-gradient(135deg, #f97316, #c2410c); color: #fff; }
+        .fc-icon.medu { background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); color: #060b19; }
+
+        .fc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .fc-label { font-size: 11px; color: var(--gold-light); font-weight: 700; }
+        .fc-value {
+            font-size: 12.5px;
+            font-family: monospace;
+            direction: ltr;
+            text-align: right;
+            color: #ffffff;
+            word-break: break-all;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 12px;
+        }
+
+        /* ================= مودال جزئیات گرایش ================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 16, 0.78);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-box {
+            width: 100%;
+            max-width: 560px;
+            background: #0a1228;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.68);
+            animation: fadeSlide 0.22s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .modal-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #fff;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .modal-info-row {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            font-size: 13.5px;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        /* ================= پیام Toast ================= */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: #10b981;
+            color: #060b19;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 13px;
+            z-index: 200;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            transition: transform 0.25s ease;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* ================= واکنش‌گرایی ================= */
+        @media (max-width: 1100px) {
+            .level-picker-grid { grid-template-columns: repeat(2, 1fr); }
+            .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+            .items-grid, .guidelines-grid, .quick-actions-grid { grid-template-columns: repeat(2, 1fr); }
+            .steps-grid { grid-template-columns: 1fr; }
+            .footer-cards { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 10px 10px 32px; }
+            .level-picker-grid, .kpi-grid, .items-grid, .guidelines-grid, .quick-actions-grid { grid-template-columns: 1fr; }
+            .controls-panel { position: static; }
+            .nav-btn { flex: 1 1 46%; justify-content: center; font-size: 12.5px; }
+            .mode-switch { width: 100%; justify-content: center; }
+            .mode-btn { flex: 1; justify-content: center; }
+        }
+
+        /* ================= استایل چاپ / خروجی PDF ================= */
+        @media print {
+            body { background: #ffffff !important; color: #111827 !important; }
+            .no-print, .top-mode-bar, .nav-bar, .controls-panel, .logo-hint, .card-actions-mini, .details-link-btn, .toast, .modal-backdrop {
+                display: none !important;
+            }
+            .hero-header, .glass-panel, .kpi-card, .item-card, .app-footer {
+                background: #ffffff !important;
+                color: #111827 !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+            }
+            .main-title, .kpi-value, .item-title, td, .fc-value { color: #0f172a !important; }
+            .slogan-text, .org-title, .panel-title, .card-field-tag, th, .fc-label {
+                -webkit-text-fill-color: #9e7e1b !important;
+                color: #9e7e1b !important;
+            }
+            .items-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .footer-cards { grid-template-columns: repeat(3, 1fr) !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- نوار بالای صفحه: تاریخ به‌روزرسانی + سوییچ حالت دانش‌آموزی / مدیریتی -->
+        <div class="top-mode-bar no-print">
+            <div class="update-badge">
+                <span class="update-dot"></span>
+                <span>آخرین به‌روزرسانی اطلاعات: <strong style="color:#f5d76e;">دی‌ماه ۱۴۰۵</strong> | نسخه راهنمای تعاملی جشنواره</span>
+            </div>
+            <div class="mode-switch" role="tablist" aria-label="تغییر حالت سامانه">
+                <button id="modeStudentBtn" class="mode-btn active" role="tab" aria-selected="true">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                    حالت دانش‌آموزی
+                </button>
+                <button id="modeManagerBtn" class="mode-btn" role="tab" aria-selected="false">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    حالت مدیریتی
+                </button>
+            </div>
+        </div>
+
+        <!-- هدر لوکس -->
+        <header class="hero-header">
+            <div class="logo-frame" id="logoTrigger" role="button" tabindex="0" aria-label="آپلود تصویر لوگو" title="برای آپلود تصویر لوگو کلیک کنید">
+                <div class="logo-inner">
+                    <img id="logoImg" src="photo_32514795665_d.jpg" alt="لوگوی پژوهش‌سرای نواندیشان"
+                         onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+                    <div id="logoFallback" style="display:none; flex-direction:column; align-items:center; justify-content:center; color:#f5d76e; text-align:center; padding:8px;">
+                        <svg width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.2 4.6.5-3.4 3.1 1 4.5L12 13l-4.1 2.3 1-4.5-3.4-3.1 4.6-.5L12 3z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 19h12M8 16h8"/>
+                        </svg>
+                        <span style="font-size:9px; font-weight:700; margin-top:4px;">آپلود لوگو</span>
+                    </div>
+                    <div class="logo-hint">تغییر لوگو</div>
+                </div>
+            </div>
+            <input type="file" id="logoUpload" accept="image/*" style="display:none">
+
+            <div class="org-title">آموزش و پرورش ناحیه دو خرم‌آباد | پژوهش‌سرای دانش‌آموزی نواندیشان (خیراله حقیر)</div>
+            <h1 class="main-title">هشتمین جشنواره علمی - پژوهشی پژوهش‌سراهای دانش‌آموزی</h1>
+
+            <div class="slogan-row">
+                <div class="slogan-line"></div>
+                <div class="slogan-diamond"></div>
+                <div class="slogan-text">جهانی نو با نواندیشان</div>
+                <div class="slogan-diamond"></div>
+                <div class="slogan-line left"></div>
+            </div>
+        </header>
+
+        <!-- =================== حالت دانش‌آموزی =================== -->
+        <div id="studentApp">
+            <!-- نوار ناوبری بخش‌های حالت دانش‌آموزی -->
+            <nav class="nav-bar no-print" id="studentNav">
+                <button class="nav-btn active" data-section="homeSection">صفحه اصلی (انتخاب مقطع)</button>
+                <button class="nav-btn" data-section="exploreSection">رشته‌ها و گرایش‌ها <span class="nav-badge" id="navTotalBadge">۰</span></button>
+                <button class="nav-btn" data-section="guidelinesSection">شیوه‌نامه‌ها و راهنماها <span class="nav-badge">۱۲</span></button>
+                <button class="nav-btn" data-section="contactSection">پشتیبانی، FAQ و QR</button>
+            </nav>
+
+            <!-- ۱. صفحه اصلی (انتخاب مقطع) -->
+            <section id="homeSection" class="section-view active">
+                <div class="welcome-banner">
+                    <h2>مقطع تحصیلی خود را انتخاب کنید</h2>
+                    <p>برای پیدا کردن سریع‌ترین مسیر انتخاب رشته، مشاهده شرایط انفرادی یا گروهی و دسترسی مستقیم به شیوه‌نامه، روی مقطع خود کلیک کنید.</p>
+                </div>
+
+                <div class="level-picker-grid" id="levelPickerGrid"></div>
+
+                <div class="quick-actions-grid">
+                    <div class="quick-card" id="goGuidelinesCard">
+                        <div class="qc-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </div>
+                        <div>
+                            <div class="qc-title">دسترسی به ۱۲ شیوه‌نامه</div>
+                            <div class="qc-desc">راهنمای ثبت‌نام مای‌مدیو و تأیید هم‌تیمی</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-card" id="goBookmarksCard">
+                        <div class="qc-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                        </div>
+                        <div>
+                            <div class="qc-title">گرایش‌های نشان‌شده من</div>
+                            <div class="qc-desc" id="homeBookmarksDesc">موارد ذخیره‌شده برای مقایسه و ثبت‌نام</div>
+                        </div>
+                    </div>
+
+                    <a class="quick-card" href="https://my.medu.ir" target="_blank" rel="noopener noreferrer">
+                        <div class="qc-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </div>
+                        <div>
+                            <div class="qc-title">ورود مستقیم به مای‌مدیو</div>
+                            <div class="qc-desc">سامانه رسمی ثبت‌نام جشنواره (my.medu.ir)</div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ۲. بخش رشته‌ها و گرایش‌ها با فیلتر چسبان -->
+            <section id="exploreSection" class="section-view">
+                <div class="controls-panel no-print">
+                    <div class="controls-top">
+                        <div class="search-box">
+                            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+                            <input type="text" id="searchInput" placeholder="جست‌وجو در نام رشته، عنوان گرایش یا شرایط شرکت...">
+                        </div>
+
+                        <div class="action-group">
+                            <button id="gridModeBtn" class="btn-outline active">نمای کارتی</button>
+                            <button id="tableModeBtn" class="btn-outline">نمای جدولی</button>
+                            <button id="printExploreBtn" class="btn-gold">چاپ / PDF</button>
+                        </div>
+                    </div>
+
+                    <!-- انتخاب سریع مقطع -->
+                    <div class="level-pills-row" id="levelFilterRow"></div>
+
+                    <!-- فیلتر دقیق نوع شرکت (به‌صورت چیپ‌های واضح و بدون باگ) -->
+                    <div class="chips-row" id="typeFilterRow"></div>
+
+                    <!-- انتخاب ۱۲ رشته -->
+                    <div class="chips-row" id="fieldChips"></div>
+                </div>
+
+                <div class="results-meta">
+                    <div id="resultsMeta"></div>
+                    <button id="resetFiltersBtn" class="btn-outline no-print" style="padding:4px 10px; font-size:11.5px;">پاک‌کردن فیلترها</button>
+                </div>
+
+                <div id="itemsGrid" class="items-grid"></div>
+
+                <div id="itemsTableWrap" class="glass-panel" style="display:none;">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>مقطع</th>
+                                    <th>رشته</th>
+                                    <th>عنوان گرایش / محور</th>
+                                    <th>شرایط شرکت</th>
+                                    <th class="no-print">جزئیات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ۳. بخش شیوه‌نامه‌ها و راهنماها -->
+            <section id="guidelinesSection" class="section-view">
+                <div class="glass-panel">
+                    <h2 class="panel-title">دسترسی به شیوه‌نامه ۱۲ رشته جشنواره</h2>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+                        برای مشاهده دستورالعمل کامل هر رشته، روی دکمه مربوطه کلیک کنید. (لینک‌ها موقتاً به کانال رسمی ایتای پژوهش‌سرا متصل شده‌اند تا فایل‌های اختصاصی هر رشته جایگزین شوند.)
+                    </p>
+                    <div class="guidelines-grid" id="guidelinesGrid"></div>
+                </div>
+
+                <div class="steps-grid">
+                    <div class="glass-panel">
+                        <h2 class="panel-title">راهنمای مرحله‌به‌مرحله ثبت‌نام در مای‌مدیو</h2>
+                        <div class="step-item"><div class="step-num">۱</div><div>وارد سامانه <strong style="color:#f5d76e;">my.medu.ir</strong> شوید و با کد ملی و رمز عبور دانش‌آموز (یا پنجره ملی خدمات دولت) ورود کنید.</div></div>
+                        <div class="step-item"><div class="step-num">۲</div><div>از منوی خدمات دانش‌آموزی، گزینه <strong>«پژوهش‌سراهای دانش‌آموزی»</strong> یا <strong>«جشنواره علمی - پژوهشی»</strong> را انتخاب کنید.</div></div>
+                        <div class="step-item"><div class="step-num">۳</div><div>اطلاعات مدرسه، پایه تحصیلی و مقطع خود را بررسی کرده و روی گزینه ثبت‌نام اثر جدید کلیک کنید.</div></div>
+                        <div class="step-item"><div class="step-num">۴</div><div>رشته، گرایش و نوع شرکت (انفرادی یا تیمی) را دقیقاً مطابق شرایط کارت گرایش انتخاب و اطلاعات اثر را تکمیل کنید.</div></div>
+                        <div class="step-item"><div class="step-num">۵</div><div>پس از بررسی نهایی، دکمه تأیید و ثبت نهایی را بزنید و <strong>کد رهگیری</strong> را برای پیگیری بعدی ذخیره نمایید.</div></div>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h2 class="panel-title">راهنمای تأیید هم‌تیمی برای ثبت‌نام گروهی</h2>
+                        <div class="step-item"><div class="step-num">۱</div><div><strong>سرگروه</strong> ابتدا وارد مای‌مدیو می‌شود و ثبت‌نام گرایش گروهی را آغاز می‌کند.</div></div>
+                        <div class="step-item"><div class="step-num">۲</div><div>در بخش اعضای تیم، <strong>کد ملی هم‌تیمی(ها)</strong> را با دقت وارد و ثبت می‌کند.</div></div>
+                        <div class="step-item"><div class="step-num">۳</div><div>هم‌تیمی‌ها باید با حساب کاربری خود وارد <strong>my.medu.ir</strong> شوند و به بخش درخواست‌های تیمی بروند.</div></div>
+                        <div class="step-item"><div class="step-num">۴</div><div>درخواست عضویت ارسال‌شده از طرف سرگروه را بررسی و دکمه <strong>«تأیید عضویت»</strong> را بزنند.</div></div>
+                        <div class="step-item"><div class="step-num">۵</div><div>توجه: تا زمانی که تمام هم‌تیمی‌ها عضویت را تأیید نکنند، ثبت‌نام تیمی نهایی و قابل داوری نخواهد بود.</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ۴. پشتیبانی، FAQ و QR Code -->
+            <section id="contactSection" class="section-view">
+                <div class="steps-grid">
+                    <div class="glass-panel">
+                        <h2 class="panel-title">پرسش‌های متداول (FAQ)</h2>
+                        <div id="faqList"></div>
+                    </div>
+
+                    <div class="glass-panel" style="text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
+                        <h2 class="panel-title" style="justify-content:center; margin-bottom:0;">دسترسی سریع با موبایل (QR Code)</h2>
+                        <p style="font-size:13px; color:var(--text-muted);">برای دسترسی مستقیم به کانال رسمی ایتای پژوهش‌سرای نواندیشان ناحیه دو خرم‌آباد، کد زیر را با دوربین گوشی اسکن کنید.</p>
+                        <!-- QR Code وکتوری ساده و تمیز -->
+                        <div style="background:#ffffff; padding:14px; border-radius:16px; display:inline-block; box-shadow:0 10px 26px rgba(0,0,0,0.4);">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://eitaa.com/noandishankh2"
+                                 alt="QR Code کانال ایتای پژوهش‌سرای نواندیشان"
+                                 width="160" height="160" style="display:block; border-radius:8px;"
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div style="display:none; width:160px; height:160px; align-items:center; justify-content:center; color:#060b19; font-size:12px; font-weight:700; text-align:center;">
+                                eitaa.com/noandishankh2
+                            </div>
+                        </div>
+                        <button id="copySiteLinkBtn" class="btn-gold">کپی لینک این سامانه برای ارسال به دانش‌آموزان</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- =================== حالت مدیریتی (محاسبه خودکار از DATA) =================== -->
+        <div id="managerApp" style="display:none;">
+            <div class="glass-panel no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                <div>
+                    <h2 style="font-size:17px; font-weight:900; color:var(--gold-bright);">داشبورد مدیریتی و گزارش‌گیری خودکار</h2>
+                    <p style="font-size:12.5px; color:var(--text-muted);">تمام اعداد، درصدها و نمودارها مستقیماً از روی آرایه داده‌ها محاسبه می‌شوند و هیچ تناقض آماری ندارند.</p>
+                </div>
+                <div class="action-group">
+                    <button id="exportAllCsvBtn" class="btn-gold">دانلود خروجی Excel (همه گرایش‌ها)</button>
+                    <button id="printManagerBtn" class="btn-outline">چاپ گزارش / PDF</button>
+                </div>
+            </div>
+
+            <!-- کارت‌های KPI خودکار -->
+            <div class="kpi-grid" id="managerKpiGrid"></div>
+
+            <!-- نمودارهای Chart.js -->
+            <div class="charts-grid">
+                <div class="glass-panel">
+                    <h2 class="panel-title">مقایسه چهار مقطع بر اساس نوع شرکت (انفرادی / گروهی / الزاماً تیمی)</h2>
+                    <div class="chart-box"><canvas id="managerBarChart"></canvas></div>
+                </div>
+                <div class="glass-panel">
+                    <h2 class="panel-title">سهم هر مقطع از مجموع گرایش‌ها</h2>
+                    <div class="chart-box"><canvas id="managerDoughnutChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- جدول مقایسه مقاطع -->
+            <div class="glass-panel">
+                <h2 class="panel-title">جدول خلاصه آماری مقاطع تحصیلی (تطبیق دقیق با مجموع کل)</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>مقطع تحصیلی</th>
+                                <th>مجموع گرایش‌ها</th>
+                                <th>فقط انفرادی (solo)</th>
+                                <th>انفرادی یا تیمی (flex)</th>
+                                <th>الزاماً تیمی (team)</th>
+                                <th>جمع کنترلی</th>
+                            </tr>
+                        </thead>
+                        <tbody id="managerLevelSummaryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- جدول تعداد گرایش هر رشته -->
+            <div class="glass-panel">
+                <h2 class="panel-title">توزیع تعداد گرایش‌های ۱۲ رشته در کل جشنواره</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ردیف</th>
+                                <th>نام رشته</th>
+                                <th>ابتدایی</th>
+                                <th>متوسطه اول</th>
+                                <th>متوسطه دوم</th>
+                                <th>فنی</th>
+                                <th>مجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="managerFieldSummaryBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- فوتر ارتباطی -->
+        <footer class="app-footer">
+            <div class="footer-cards">
+                <a class="footer-card" href="https://eitaa.com/noandishankh2" target="_blank" rel="noopener noreferrer">
+                    <div class="fc-icon eitaa">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    </div>
+                    <div class="fc-text">
+                        <span class="fc-label">کانال ایتای پژوهش‌سرای نواندیشان ناحیه دو خرم‌آباد</span>
+                        <span class="fc-value">https://eitaa.com/noandishankh2</span>
+                    </div>
+                </a>
+
+                <a class="footer-card" href="https://shad.ir/noandishankh2" target="_blank" rel="noopener noreferrer">
+                    <div class="fc-icon shad">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    </div>
+                    <div class="fc-text">
+                        <span class="fc-label">کانال شاد پژوهش‌سرای نواندیشان ناحیه دو خرم‌آباد</span>
+                        <span class="fc-value">https://shad.ir/noandishankh2</span>
+                    </div>
+                </a>
+
+                <a class="footer-card" href="https://my.medu.ir" target="_blank" rel="noopener noreferrer">
+                    <div class="fc-icon medu">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
+                    </div>
+                    <div class="fc-text">
+                        <span class="fc-label">سامانه ثبت‌نام مای‌مدیو</span>
+                        <span class="fc-value">https://my.medu.ir</span>
+                    </div>
+                </a>
+            </div>
+            <div class="footer-note">
+                دبیرخانه هشتمین جشنواره علمی - پژوهشی | پژوهش‌سرای دانش‌آموزی نواندیشان (خیراله حقیر) - ناحیه دو خرم‌آباد
+            </div>
+        </footer>
+    </div>
+
+    <!-- مودال جزئیات گرایش -->
+    <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div>
+                    <div id="modalField" style="font-size:12px; font-weight:700; color:var(--gold-light); margin-bottom:4px;"></div>
+                    <h3 id="modalTitle" style="font-size:18px; font-weight:900; color:#fff;"></h3>
+                </div>
+                <button id="closeModalBtn" class="modal-close" aria-label="بستن">×</button>
+            </div>
+            <div id="modalBody"></div>
+            <div class="modal-actions">
+                <a class="btn-gold" href="https://my.medu.ir" target="_blank" rel="noopener noreferrer">ورود به سامانه ثبت‌نام مای‌مدیو</a>
+                <a id="modalGuidelineLink" class="btn-outline" href="https://eitaa.com/noandishankh2" target="_blank" rel="noopener noreferrer">دریافت شیوه‌نامه از ایتا</a>
+                <button id="modalCopyFieldBtn" class="btn-outline">کپی نام رشته</button>
+                <button id="modalShareBtn" class="btn-outline">کپی و اشتراک‌گذاری</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- پیام Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        // ================= ثابت‌های پایه مقاطع و ۱۲ رشته =================
+        const LEVELS = ["ابتدایی", "متوسطه اول", "متوسطه دوم", "فنی"];
+
+        const LEVEL_META = {
+            "ابتدایی": { color: "#06b6d4", desc: "دوره ابتدایی" },
+            "متوسطه اول": { color: "#d4af37", desc: "دوره اول متوسطه" },
+            "متوسطه دوم": { color: "#10b981", desc: "دوره دوم نظری" },
+            "فنی": { color: "#f59e0b", desc: "فنی‌وحرفه‌ای و کاردانش" }
+        };
+
+        const FIELDS = [
+            "نجوم",
+            "زیست فناوری",
+            "سلول بنیادی",
+            "ادبیات و علوم انسانی",
+            "انرژی‌های نوین",
+            "آزمایشگاه علوم تجربی",
+            "رباتیک",
+            "کدنویسی",
+            "علوم و فنون هسته‌ای",
+            "فناوری نانو",
+            "گیاهان دارویی و امنیت غذایی",
+            "هوافضا و دریا"
+        ];
+
+        // ================= راهنما و لینک شیوه‌نامه ۱۲ رشته =================
+        // مدیر سامانه می‌تواند لینک مستقیم فایل PDF هر رشته را در فیلد url قرار دهد.
+        // در صورت خالی بودن url (null)، دکمه‌ها به‌صورت خودکار به کانال رسمی ایتا متصل می‌شوند.
+        const GUIDELINES = {
+            "نجوم": { icon: "🔭", desc: "کاوشگران آسمان، ماموریت فضایی و نجوم رصدی", url: null },
+            "زیست فناوری": { icon: "🧬", desc: "نوآوری و تولید محصول در زیست‌فناوری و بیوانفورماتیک", url: null },
+            "سلول بنیادی": { icon: "🧫", desc: "پژوهش، مناظره علمی و آزمایش‌های سلول‌های بنیادی", url: null },
+            "ادبیات و علوم انسانی": { icon: "📚", desc: "داستان‌نویسی، شعر، گردشگری و مدیریت و حکمرانی", url: null },
+            "انرژی‌های نوین": { icon: "⚡", desc: "انرژی‌پژوهی، سامانه‌های خورشیدی و محصولات انرژی پاک", url: null },
+            "آزمایشگاه علوم تجربی": { icon: "🧪", desc: "طراحی آزمایش، ابزار دقیق و کارآفرینی آزمایشگاهی", url: null },
+            "رباتیک": { icon: "🤖", desc: "خودروی خودران، مکاترونیک، ربات انباردار و اینترنت اشیا", url: null },
+            "کدنویسی": { icon: "💻", desc: "الگوریتم، وب، موبایل، هوش مصنوعی، بازی و دفاع سایبری", url: null },
+            "علوم و فنون هسته‌ای": { icon: "⚛️", desc: "ایده‌های هسته‌ای، استیم (STEAM) و تولید محتوای هسته‌ای", url: null },
+            "فناوری نانو": { icon: "🔬", desc: "پژوهش نوآورانه، نانوپوشش‌ها و توسعه محصولات نانویی", url: null },
+            "گیاهان دارویی و امنیت غذایی": { icon: "🌿", desc: "کاوشگران رویش، بسته‌بندی نوین و کسب‌وکارهای کشاورزی", url: null },
+            "هوافضا و دریا": { icon: "🚀", desc: "ساخت و پرتاب گلایدر و طراحی سازه‌های دریایی", url: null }
+        };
+
+        const OFFICIAL_EITAA_URL = "https://eitaa.com/noandishankh2";
+        const OFFICIAL_SHAD_URL = "https://shad.ir/noandishankh2";
+
+        // گزینه‌های فیلتر دقیق نوع شرکت
+        const TYPE_FILTERS = [
+            { id: "all", label: "همه گرایش‌ها" },
+            { id: "solo_capable", label: "امکان شرکت انفرادی" },
+            { id: "team_capable", label: "امکان شرکت گروهی" },
+            { id: "team_only", label: "الزاماً تیمی" },
+            { id: "solo_only", label: "فقط انفرادی" },
+            { id: "bookmarked", label: "نشان‌شده‌ها (موردعلاقه)" }
+        ];
+
+        // منبع حقیقت واحد: ۱۷۲ گرایش دقیق در ۴ مقطع با کلید استاندارد type
+        // مقادیر type: "solo" (فقط انفرادی) | "flex" (انفرادی یا تیمی) | "team" (الزاماً تیمی)
+        const DATA = {
+            "ابتدایی": [
+                { field: "نجوم", title: "کاوشگران کوچک آسمان", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "نجوم", title: "بازنمایی خلاق مفاهیم نجوم", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "زیست‌فناوران کوچک", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "تولید محصول زیست‌فناورانه با نگرش کارآفرینی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "سلول بنیادی", title: "تولید محتوای سلول‌های بنیادی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "سلول بنیادی", title: "آشنایی با سلول‌های بنیادی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "ادبیات و علوم انسانی", title: "داستان‌نویسی", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "شعر", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "گردشگری با رویکرد بوم‌گردی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "انرژی‌پژوهی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "تولید محتوا", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "آزمایشگاه علوم تجربی", title: "آزمایشگاه علوم تجربی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "رباتیک", title: "خودروی خودران مقدماتی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "سازه‌های مکاترونیکی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "چالش تفکر الگوریتمی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "کدنویسی", title: "برنامه‌نویسی بلوکی (اسکرچ)", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "رسانه و تولید محتوای هسته‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "ایده‌های هسته‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "فناوری نانو", title: "آشنایی با نانو", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "مقاله علمی‌پژوهشی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "کاوشگران رویش", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "هوافضا و دریا", title: "ساخت و پرتاب گلایدر", mode: "الزاماً تیم ۲ نفره", type: "team" }
+            ],
+            "متوسطه اول": [
+                { field: "نجوم", title: "انجمن علمی پژوهشی نجوم", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "نجوم", title: "ماموریت فضایی", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "نجوم", title: "نجوم رصدی و ریاضیات نجومی", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "نجوم", title: "پژوهش و تحلیل داده‌های نجومی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "نجوم", title: "ماهواره مکعبی", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "نجوم", title: "کارآفرینی دانش‌بنیان نجومی و فناوری‌های فضایی", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "زیست فناوری", title: "خلق ایده و رویداد علمی زیست‌فناوری", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "مقاله علمی زیست‌فناوری", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "انجمن علمی ـ پژوهشی زیست‌فناوری", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "زیست فناوری", title: "جام ملی زیست‌فناوری", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "زیست فناوری", title: "تولید محصول زیست‌فناورانه با نگرش کارآفرینی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "سلول بنیادی", title: "انجمن علمی پژوهشی سلول‌های بنیادی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "سلول بنیادی", title: "آزمایش‌های سلول‌های بنیادی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "سلول بنیادی", title: "جام (مناظره علمی) سلول‌های بنیادی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "سلول بنیادی", title: "مقاله علمی ـ پژوهشی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "ادبیات و علوم انسانی", title: "انجمن ادبیات و علوم انسانی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "ادبیات و علوم انسانی", title: "داستان‌نویسی", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "شعر", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "گردشگری با رویکرد بوم‌گردی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "ادبیات و علوم انسانی", title: "ایده‌پردازی در مدیریت و حکمرانی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "باشگاه دانش‌آموزی انرژی‌های نوین", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "انرژی‌های نوین", title: "انرژی‌پژوهی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "تولید محتوا", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "محصول خلاقانه", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "آزمایشگاه علوم تجربی", title: "انجمن علمی پژوهشی آزمایشگاه", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "آزمایشگاه علوم تجربی", title: "کارآفرینی دانش‌بنیان آزمایشگاه علوم تجربی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "انجمن علمی ـ پژوهشی رباتیک و سامانه‌های هوشمند", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "رباتیک", title: "خودروی خودران پیشرفته", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "سازه‌های مکاترونیکی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "ربات انباردار صنعتی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "انجمن علمی، پژوهشی، کندوکاوی و هوش مصنوعی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "کدنویسی", title: "چالش تفکر الگوریتمی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "کدنویسی", title: "توسعه نرم‌افزار دسکتاپ", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه اپلیکیشن‌های موبایل", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه وب", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه نرم‌افزارهای هوش مصنوعی و علوم شناختی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه بازی‌های رایانه‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "دفاع سایبری", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "رسانه و تولید محتوای هسته‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "استیم (STEAM) و فناوری‌های هسته‌ای", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "علوم و فنون هسته‌ای", title: "ایده‌های هسته‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "انجمن فناوری‌های هسته‌ای", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "فناوری نانو", title: "انجمن علمی پژوهشی نانو", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "فناوری نانو", title: "پیشنهاد پژوهش نوآورانه نانو", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "فناوری نانو", title: "پژوهش، طراحی و توسعه محصولات نانویی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "مقاله علمی‌پژوهشی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "طرح کسب‌وکار و کارآفرینی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "انجمن علمی پژوهشی گیاهان دارویی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "بسته‌بندی نوین محصولات کشاورزی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "کاوشگران رویش و فناوری", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "هوافضا و دریا", title: "انجمن علمی ـ پژوهشی هوافضا و دریا", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "هوافضا و دریا", title: "ساخت و پرتاب گلایدر", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" }
+            ],
+            "متوسطه دوم": [
+                { field: "نجوم", title: "انجمن علمی پژوهشی نجوم", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "نجوم", title: "ماموریت فضایی پیشرفته", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "نجوم", title: "نجوم رصدی و ریاضیات نجومی", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "نجوم", title: "پژوهش و تحلیل داده‌های نجومی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "نجوم", title: "ماهواره مکعبی (کیوب‌ست)", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "نجوم", title: "کارآفرینی دانش‌بنیان نجومی و فناوری‌های فضایی", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "زیست فناوری", title: "خلق ایده و رویداد علمی زیست‌فناوری", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "مقاله علمی زیست‌فناوری پیشرفته", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "انجمن علمی ـ پژوهشی زیست‌فناوری", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "زیست فناوری", title: "جام ملی زیست‌فناوری", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "زیست فناوری", title: "تولید محصول زیست‌فناورانه با نگرش کارآفرینی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "بیوانفورماتیک و تحلیل داده‌های زیستی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "سلول بنیادی", title: "انجمن علمی پژوهشی سلول‌های بنیادی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "سلول بنیادی", title: "آزمایش‌های تخصصی سلول‌های بنیادی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "سلول بنیادی", title: "جام (مناظره علمی) سلول‌های بنیادی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "سلول بنیادی", title: "مقاله علمی ـ پژوهشی تخصصی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "ادبیات و علوم انسانی", title: "انجمن ادبیات و علوم انسانی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "ادبیات و علوم انسانی", title: "داستان‌نویسی", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "شعر", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "گردشگری با رویکرد بوم‌گردی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "ادبیات و علوم انسانی", title: "ایده‌پردازی در مدیریت و حکمرانی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "باشگاه دانش‌آموزی انرژی‌های نوین", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "انرژی‌های نوین", title: "انرژی‌پژوهی و مدل‌سازی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "تولید محتوای علمی انرژی‌های پاک", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "محصول خلاقانه و بهینه‌سازی انرژی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "آزمایشگاه علوم تجربی", title: "انجمن علمی پژوهشی آزمایشگاه", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "آزمایشگاه علوم تجربی", title: "کارآفرینی دانش‌بنیان آزمایشگاه علوم تجربی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "آزمایشگاه علوم تجربی", title: "طراحی آزمایش و ابزار دقیق", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "انجمن علمی ـ پژوهشی رباتیک و سامانه‌های هوشمند", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "رباتیک", title: "خودروی خودران پیشرفته", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "سازه‌های مکاترونیکی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "ربات انباردار صنعتی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "انجمن علمی، پژوهشی، کندوکاوی و هوش مصنوعی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "کدنویسی", title: "چالش تفکر الگوریتمی پیشرفته", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "کدنویسی", title: "توسعه نرم‌افزار دسکتاپ", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه اپلیکیشن‌های موبایل", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه وب", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه نرم‌افزارهای هوش مصنوعی و علوم شناختی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه بازی‌های رایانه‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "دفاع سایبری و امنیت شبکه", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "رسانه و تولید محتوای هسته‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "استیم (STEAM) و فناوری‌های هسته‌ای", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "علوم و فنون هسته‌ای", title: "ایده‌های هسته‌ای پیشرفته", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "انجمن فناوری‌های هسته‌ای (سفیران هسته‌ای)", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "فناوری نانو", title: "انجمن علمی پژوهشی نانو", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "فناوری نانو", title: "پیشنهاد پژوهش نوآورانه نانو", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "فناوری نانو", title: "پژوهش، طراحی و توسعه محصولات نانویی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "مقاله علمی‌پژوهشی گیاهان دارویی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "طرح کسب‌وکار و کارآفرینی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "انجمن علمی پژوهشی گیاهان دارویی", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "بسته‌بندی نوین محصولات کشاورزی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "کاوشگران رویش و فناوری", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "هوافضا و دریا", title: "طراحی و ساخت گلایدر و هوافضا", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" }
+            ],
+            "فنی": [
+                { field: "نجوم", title: "پژوهش و تحلیل داده‌های نجومی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "نجوم", title: "ساخت ابزارهای کمک‌رصدی و اپتیکی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "نجوم", title: "کارآفرینی دانش‌بنیان نجومی", mode: "تیم ۲ تا ۳ نفره", type: "team" },
+                { field: "زیست فناوری", title: "تولید محصول زیست‌فناورانه کاربردی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "خلق ایده و کارآفرینی زیست‌فناوری", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "زیست فناوری", title: "مقاله علمی زیست‌فناوری کاربردی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "سلول بنیادی", title: "تولید محتوای فنی سلول‌های بنیادی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "سلول بنیادی", title: "آزمایش‌های کاربردی سلول‌های بنیادی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "سلول بنیادی", title: "مقاله علمی ـ پژوهشی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "ادبیات و علوم انسانی", title: "داستان‌نویسی", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "شعر", mode: "انفرادی", type: "solo" },
+                { field: "ادبیات و علوم انسانی", title: "گردشگری با رویکرد بوم‌گردی و مهارتی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "ادبیات و علوم انسانی", title: "ایده‌پردازی در مدیریت و کسب‌وکار", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "طراحی و ساخت محصول خلاقانه انرژی پاک", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "انرژی‌پژوهی و ممیزی انرژی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "نصب و بهینه‌سازی سامانه‌های خورشیدی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "انرژی‌های نوین", title: "تولید محتوای تخصصی انرژی‌های نوین", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "آزمایشگاه علوم تجربی", title: "ساخت تجهیزات و کیت‌های آزمایشگاهی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "آزمایشگاه علوم تجربی", title: "کارآفرینی دانش‌بنیان آزمایشگاهی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "آزمایشگاه علوم تجربی", title: "انجمن علمی پژوهشی آزمایشگاه", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "رباتیک", title: "سازه‌های مکاترونیکی و اتوماسیون", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "ربات انباردار صنعتی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "خودروی خودران پیشرفته", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "اینترنت اشیا (IoT) و کنترل صنعتی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "رباتیک", title: "انجمن علمی ـ پژوهشی رباتیک", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "کدنویسی", title: "توسعه وب و سامانه‌های تحت وب", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه اپلیکیشن‌های موبایل", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه نرم‌افزار دسکتاپ", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه نرم‌افزارهای هوش مصنوعی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "توسعه بازی‌های رایانه‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "کدنویسی", title: "دفاع سایبری و تست نفوذ", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "کدنویسی", title: "چالش تفکر الگوریتمی", mode: "الزاماً تیم ۲ نفره", type: "team" },
+                { field: "علوم و فنون هسته‌ای", title: "رسانه و تولید محتوای هسته‌ای", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "ایده‌های کاربردی هسته‌ای در صنعت", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "علوم و فنون هسته‌ای", title: "استیم (STEAM) و فناوری‌های هسته‌ای", mode: "الزاماً تیم ۳ نفره", type: "team" },
+                { field: "فناوری نانو", title: "طراحی و تولید محصولات نانویی", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "فناوری نانو", title: "پیشنهاد پژوهش نوآورانه و صنعتی نانو", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "فناوری نانو", title: "کاربرد نانوپوشش‌ها در صنعت", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "فرآوری و بسته‌بندی نوین محصولات کشاورزی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "طرح کسب‌وکار و کارآفرینی گیاهان دارویی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "کاوشگران رویش و فناوری", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "گیاهان دارویی و امنیت غذایی", title: "مقاله علمی‌پژوهشی کاربردی", mode: "انفرادی یا تیم ۲ نفره", type: "flex" },
+                { field: "هوافضا و دریا", title: "ساخت و پرتاب گلایدر", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "هوافضا و دریا", title: "طراحی سازه‌های دریایی و شناورها", mode: "انفرادی یا تیم ۲ تا ۳ نفره", type: "flex" },
+                { field: "هوافضا و دریا", title: "انجمن علمی ـ پژوهشی هوافضا و دریا", mode: "الزاماً تیم ۳ نفره", type: "team" }
+            ]
+        };
+
+        // پرسش‌های متداول
+        const FAQS = [
+            { q: "آیا می‌توانم در چند رشته یا گرایش شرکت کنم؟", a: "بله، مطابق شیوه‌نامه کلی جشنواره دانش‌آموزان می‌توانند در چند گرایش مرتبط شرکت کنند؛ اما جزئیات و سقف تعداد آثار در شیوه‌نامه هر رشته مشخص شده است." },
+            { q: "تفاوت «انفرادی یا تیمی» با «الزاماً تیمی» چیست؟", a: "در گرایش‌های «انفرادی یا تیمی» می‌توانید تنها یا همراه دوستانتان شرکت کنید. اما در گرایش‌های «الزاماً تیمی» تشکیل تیم با تعداد نفرات تعیین‌شده و تأیید هم‌تیمی در مای‌مدیو الزامی است." },
+            { q: "چرا ثبت‌نام گروهی ما در مای‌مدیو نهایی نمی‌شود؟", a: "رایج‌ترین دلیل، تأیید نکردن عضویت توسط یکی از هم‌تیمی‌ها در حساب کاربری خودش در سامانه my.medu.ir است." },
+            { q: "شیوه‌نامه دقیق هر رشته را از کجا دریافت کنم؟", a: "در تب «شیوه‌نامه‌ها و راهنماها» یا از طریق دکمه «مشاهده جزئیات» روی هر کارت گرایش می‌توانید به دستورالعمل و کانال رسمی ایتای پژوهش‌سرا دسترسی داشته باشید." }
+        ];
+
+        // ================= وضعیت برنامه =================
+        let appState = {
+            appMode: "student",
+            activeSection: "homeSection",
+            selectedLevel: "همه",
+            selectedField: "همه",
+            selectedType: "all",
+            viewMode: "grid",
+            bookmarks: loadBookmarks(),
+            activeModalItem: null
+        };
+
+        let barChartInstance = null;
+        let doughnutChartInstance = null;
+
+        // ================= توابع کمکی و نرمال‌سازی فارسی =================
+        function normalizeFa(str) {
+            return String(str || "")
+                .replace(/ي/g, "ی")
+                .replace(/ك/g, "ک")
+                .replace(/[\u064B-\u065F\u0670]/g, "") // حذف تنوین و اعراب
+                .replace(/\u200C/g, " ")              // تبدیل نیم‌فاصله به فاصله معمولی
+                .replace(/\s+/g, " ")
+                .trim()
+                .toLowerCase();
+        }
+
+        function toFaDigits(num) {
+            return String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+        }
+
+        function getItemId(level, item) {
+            return `${level}__${item.field}__${item.title}`;
+        }
+
+        function getBadgeInfo(item) {
+            if (item.type === "solo") return { cls: "solo-only", label: item.mode };
+            if (item.type === "flex") return { cls: "solo-or-team", label: item.mode };
+            return { cls: "team-req", label: item.mode };
+        }
+
+        function loadBookmarks() {
+            try {
+                return JSON.parse(localStorage.getItem("noandishan_bookmarks") || "[]");
+            } catch {
+                return [];
+            }
+        }
+
+        function saveBookmarks() {
+            try {
+                localStorage.setItem("noandishan_bookmarks", JSON.stringify(appState.bookmarks));
+            } catch { /* خطای ذخیره‌سازی */ }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2600);
+        }
+
+        function copyText(text, successMsg = "در حافظه کپی شد!") {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast(successMsg);
+            } catch {
+                showToast("کپی خودکار انجام نشد؛ لطفاً دستی کپی کنید.");
+            }
+            document.body.removeChild(ta);
+        }
+
+        // ================= تابع محاسبه خودکار آمار (Single Source of Truth) =================
+        function computeStats() {
+            const byLevel = {};
+            const byField = {};
+            let totalAll = 0;
+            let totalSolo = 0;
+            let totalFlex = 0;
+            let totalTeam = 0;
+
+            FIELDS.forEach(f => {
+                byField[f] = { "ابتدایی": 0, "متوسطه اول": 0, "متوسطه دوم": 0, "فنی": 0, total: 0 };
+            });
+
+            LEVELS.forEach(lvl => {
+                const list = DATA[lvl] || [];
+                const st = { total: list.length, solo: 0, flex: 0, team: 0 };
+                list.forEach(item => {
+                    st[item.type]++;
+                    if (byField[item.field]) {
+                        byField[item.field][lvl]++;
+                        byField[item.field].total++;
+                    }
+                });
+                byLevel[lvl] = st;
+                totalAll += st.total;
+                totalSolo += st.solo;
+                totalFlex += st.flex;
+                totalTeam += st.team;
+            });
+
+            return {
+                byLevel,
+                byField,
+                totals: {
+                    all: totalAll,
+                    fields: FIELDS.length,
+                    solo: totalSolo,
+                    flex: totalFlex,
+                    team: totalTeam,
+                    soloCapable: totalSolo + totalFlex,
+                    teamCapable: totalFlex + totalTeam,
+                    bookmarks: appState.bookmarks.length
+                }
+            };
+        }
+
+        // ================= رندر صفحه اصلی (انتخاب مقطع) =================
+        function renderHome() {
+            const stats = computeStats();
+            document.getElementById("navTotalBadge").textContent = toFaDigits(stats.totals.all);
+            document.getElementById("homeBookmarksDesc").textContent =
+                stats.totals.bookmarks > 0
+                    ? `${toFaDigits(stats.totals.bookmarks)} گرایش ذخیره شده است`
+                    : "موارد ذخیره‌شده برای مقایسه و ثبت‌نام";
+
+            const grid = document.getElementById("levelPickerGrid");
+            grid.innerHTML = "";
+            LEVELS.forEach(lvl => {
+                const meta = LEVEL_META[lvl];
+                const count = stats.byLevel[lvl].total;
+                const card = document.createElement("div");
+                card.className = "level-card";
+                card.style.setProperty("--accent", meta.color);
+                card.setAttribute("role", "button");
+                card.setAttribute("tabindex", "0");
+                card.innerHTML = `
+                    <div class="level-icon">
+                        <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                    </div>
+                    <div class="level-name">${lvl}</div>
+                    <div class="level-count">${toFaDigits(count)}</div>
+                    <div class="level-sub">گرایش فعال • ${meta.desc}</div>
+                    <div class="level-cta">مشاهده گرایش‌ها ←</div>
+                `;
+                const openLvl = () => {
+                    appState.selectedLevel = lvl;
+                    appState.selectedField = "همه";
+                    switchStudentSection("exploreSection");
+                };
+                card.addEventListener("click", openLvl);
+                card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") openLvl(); });
+                grid.appendChild(card);
+            });
+        }
+
+        // ================= فیلترها و نمایش گرایش‌ها =================
+        function buildFilterControls() {
+            const levelRow = document.getElementById("levelFilterRow");
+            levelRow.innerHTML = "";
+            ["همه", ...LEVELS].forEach(lvl => {
+                const btn = document.createElement("button");
+                btn.className = "chip" + (appState.selectedLevel === lvl ? " active" : "");
+                btn.textContent = lvl === "همه" ? "همه مقاطع" : lvl;
+                btn.addEventListener("click", () => {
+                    appState.selectedLevel = lvl;
+                    buildFilterControls();
+                    renderExploreItems();
+                });
+                levelRow.appendChild(btn);
+            });
+
+            const typeRow = document.getElementById("typeFilterRow");
+            typeRow.innerHTML = "";
+            TYPE_FILTERS.forEach(tf => {
+                const btn = document.createElement("button");
+                btn.className = "chip" + (appState.selectedType === tf.id ? " active" : "");
+                btn.textContent = tf.label;
+                btn.addEventListener("click", () => {
+                    appState.selectedType = tf.id;
+                    buildFilterControls();
+                    renderExploreItems();
+                });
+                typeRow.appendChild(btn);
+            });
+
+            const fieldRow = document.getElementById("fieldChips");
+            fieldRow.innerHTML = "";
+            ["همه", ...FIELDS].forEach(f => {
+                const btn = document.createElement("button");
+                btn.className = "chip" + (appState.selectedField === f ? " active" : "");
+                btn.textContent = f === "همه" ? "همه رشته‌ها" : f;
+                btn.addEventListener("click", () => {
+                    appState.selectedField = f;
+                    buildFilterControls();
+                    renderExploreItems();
+                });
+                fieldRow.appendChild(btn);
+            });
+        }
+
+        function getFlattenedItems() {
+            const arr = [];
+            LEVELS.forEach(lvl => {
+                (DATA[lvl] || []).forEach(item => {
+                    arr.push({ ...item, level: lvl, id: getItemId(lvl, item) });
+                });
+            });
+            return arr;
+        }
+
+        function renderExploreItems() {
+            const q = normalizeFa(document.getElementById("searchInput").value);
+            const typeVal = appState.selectedType;
+            const all = getFlattenedItems();
+
+            const filtered = all.filter(item => {
+                if (appState.selectedLevel !== "همه" && item.level !== appState.selectedLevel) return false;
+                if (appState.selectedField !== "همه" && item.field !== appState.selectedField) return false;
+                if (q) {
+                    const hay = normalizeFa(`${item.field} ${item.title} ${item.mode} ${item.level}`);
+                    if (!hay.includes(q)) return false;
+                }
+                if (typeVal === "solo_capable" && !(item.type === "solo" || item.type === "flex")) return false;
+                if (typeVal === "team_capable" && !(item.type === "flex" || item.type === "team")) return false;
+                if (typeVal === "team_only" && item.type !== "team") return false;
+                if (typeVal === "solo_only" && item.type !== "solo") return false;
+                if (typeVal === "bookmarked" && !appState.bookmarks.includes(item.id)) return false;
+                return true;
+            });
+
+            document.getElementById("resultsMeta").innerHTML =
+                `نمایش <strong>${toFaDigits(filtered.length)}</strong> گرایش از مجموع <strong>${toFaDigits(all.length)}</strong> گرایش`;
+
+            const grid = document.getElementById("itemsGrid");
+            const tbody = document.getElementById("itemsTableBody");
+            grid.style.display = appState.viewMode === "grid" ? "grid" : "none";
+            document.getElementById("itemsTableWrap").style.display = appState.viewMode === "table" ? "block" : "none";
+
+            grid.innerHTML = "";
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="glass-panel" style="grid-column:1/-1; text-align:center; color:#94a3b8;">موردی با فیلترهای انتخابی یافت نشد.</div>`;
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8;">موردی با فیلترهای انتخابی یافت نشد.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((item, idx) => {
+                const meta = LEVEL_META[item.level];
+                const badge = getBadgeInfo(item);
+                const isBm = appState.bookmarks.includes(item.id);
+
+                // نمای کارتی
+                const card = document.createElement("article");
+                card.className = "item-card";
+                card.style.setProperty("--card-accent", meta.color);
+                card.innerHTML = `
+                    <div>
+                        <div class="card-top">
+                            <span class="card-field-tag">${item.field}</span>
+                            <div class="card-actions-mini no-print">
+                                <button class="mini-icon-btn ${isBm ? "bookmarked" : ""}" data-action="bm" title="نشان‌کردن">
+                                    <svg width="15" height="15" fill="${isBm ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                                </button>
+                                <button class="mini-icon-btn" data-action="share" title="اشتراک‌گذاری">
+                                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="item-title" style="margin-top:8px;">${item.title}</div>
+                        <div class="card-badges" style="margin-top:10px;">
+                            <span class="level-tag">${item.level}</span>
+                            <span class="status-badge ${badge.cls}">${badge.label}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer no-print">
+                        <button class="details-link-btn" data-action="details">مشاهده جزئیات ←</button>
+                    </div>
+                `;
+                card.querySelector('[data-action="bm"]').addEventListener("click", () => toggleBookmark(item.id));
+                card.querySelector('[data-action="share"]').addEventListener("click", () => shareItem(item));
+                card.querySelector('[data-action="details"]').addEventListener("click", () => openModal(item));
+                grid.appendChild(card);
+
+                // نمای جدولی
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${toFaDigits(idx + 1)}</td>
+                    <td><span class="level-tag" style="--card-accent:${meta.color};">${item.level}</span></td>
+                    <td><strong style="color:#f5d76e;">${item.field}</strong></td>
+                    <td>${item.title}</td>
+                    <td><span class="status-badge ${badge.cls}">${badge.label}</span></td>
+                    <td class="no-print"><button class="btn-outline" style="padding:4px 10px; font-size:11.5px;">جزئیات</button></td>
+                `;
+                tr.querySelector("button").addEventListener("click", () => openModal(item));
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleBookmark(id) {
+            const idx = appState.bookmarks.indexOf(id);
+            if (idx >= 0) {
+                appState.bookmarks.splice(idx, 1);
+                showToast("از نشان‌شده‌ها حذف شد.");
+            } else {
+                appState.bookmarks.push(id);
+                showToast("به گرایش‌های نشان‌شده اضافه شد!");
+            }
+            saveBookmarks();
+            renderHome();
+            renderExploreItems();
+        }
+
+        function shareItem(item) {
+            const txt = `هشتمین جشنواره علمی - پژوهشی پژوهش‌سرای نواندیشان\nمقطع: ${item.level}\nرشته: ${item.field}\nگرایش: ${item.title}\nشرایط شرکت: ${item.mode}\nثبت‌نام: https://my.medu.ir`;
+            copyText(txt, "مشخصات گرایش برای اشتراک‌گذاری کپی شد!");
+        }
+
+        // ================= مودال جزئیات =================
+        function openModal(item) {
+            appState.activeModalItem = item;
+            const gInfo = GUIDELINES[item.field] || { icon: "📄", desc: "", url: null };
+            const targetUrl = gInfo.url || OFFICIAL_EITAA_URL;
+            const btnLabel = gInfo.url ? "دانلود مستقیم شیوه‌نامه (PDF)" : "دریافت از کانال ایتا";
+
+            document.getElementById("modalField").textContent = `${gInfo.icon} ${item.field} | مقطع ${item.level}`;
+            document.getElementById("modalTitle").textContent = item.title;
+            document.getElementById("modalBody").innerHTML = `
+                <div class="modal-info-row"><strong>شرایط شرکت:</strong> ${item.mode}</div>
+                <div class="modal-info-row"><strong>نحوه ثبت‌نام:</strong> از طریق سامانه مای‌مدیو (my.medu.ir) و پس از مطالعه شیوه‌نامه اختصاصی رشته <strong>${item.field}</strong>.</div>
+                <div class="modal-info-row" style="border-color:rgba(212,175,55,0.35); background:rgba(212,175,55,0.06);">
+                    <strong>راهنمای یافتن سریع شیوه‌نامه:</strong>
+                    ${gInfo.url
+                        ? `فایل رسمی شیوه‌نامه رشته ${item.field} آماده دانلود است.`
+                        : `نام رشته «${item.field}» را کپی کنید و در کانال رسمی <a href="${OFFICIAL_EITAA_URL}" target="_blank" rel="noopener noreferrer" style="color:#f5d76e;">ایتا</a> یا <a href="${OFFICIAL_SHAD_URL}" target="_blank" rel="noopener noreferrer" style="color:#34d399;">شاد</a> جست‌وجو نمایید.`}
+                </div>
+            `;
+            const gLink = document.getElementById("modalGuidelineLink");
+            gLink.href = targetUrl;
+            gLink.textContent = btnLabel;
+            document.getElementById("detailModal").classList.add("open");
+        }
+
+        function closeModal() {
+            document.getElementById("detailModal").classList.remove("open");
+        }
+
+        // ================= رندر شیوه‌نامه‌ها و FAQ =================
+        function renderGuidelinesAndFaq() {
+            const gGrid = document.getElementById("guidelinesGrid");
+            gGrid.innerHTML = FIELDS.map(f => {
+                const g = GUIDELINES[f] || { icon: "📄", desc: "دستورالعمل رسمی رشته", url: null };
+                const url = g.url || OFFICIAL_EITAA_URL;
+                const label = g.url ? "دانلود PDF شیوه‌نامه ←" : "دریافت از کانال ایتا ←";
+                return `
+                    <div class="guideline-card">
+                        <div>
+                            <div style="font-size:11.5px; color:var(--gold-light); font-weight:700;">${g.icon} شیوه‌نامه رسمی</div>
+                            <div style="font-size:15.5px; font-weight:800; color:#fff; margin-top:4px;">${f}</div>
+                            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${g.desc}</div>
+                        </div>
+                        <a class="btn-outline" style="justify-content:center;" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>
+                    </div>
+                `;
+            }).join("");
+
+            const faqList = document.getElementById("faqList");
+            faqList.innerHTML = "";
+            FAQS.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "faq-item";
+                div.innerHTML = `
+                    <button class="faq-q"><span>${item.q}</span><span>+</span></button>
+                    <div class="faq-a">${item.a}</div>
+                `;
+                div.querySelector(".faq-q").addEventListener("click", () => {
+                    div.classList.toggle("open");
+                });
+                faqList.appendChild(div);
+            });
+        }
+
+        // ================= رندر داشبورد مدیریتی (کاملاً خودکار) =================
+        function renderManagerDashboard() {
+            const stats = computeStats();
+            const kpis = [
+                { label: "مجموع گرایش‌ها", val: stats.totals.all, sub: "۴ مقطع تحصیلی", color: "#d4af37" },
+                { label: "تعداد رشته‌ها", val: stats.totals.fields, sub: "رشته متمایز", color: "#06b6d4" },
+                { label: "امکان شرکت انفرادی", val: stats.totals.soloCapable, sub: `${toFaDigits(stats.totals.solo)} فقط انفرادی`, color: "#10b981" },
+                { label: "امکان شرکت گروهی", val: stats.totals.teamCapable, sub: `${toFaDigits(stats.totals.flex)} انتخابی (انفرادی/تیمی)`, color: "#a855f7" },
+                { label: "الزاماً تیمی", val: stats.totals.team, sub: `تأیید هم‌تیمی در مای‌مدیو`, color: "#f59e0b" }
+            ];
+
+            document.getElementById("managerKpiGrid").innerHTML = kpis.map(k => `
+                <div class="kpi-card" style="--kpi-color:${k.color};">
+                    <span class="kpi-label">${k.label}</span>
+                    <span class="kpi-value">${toFaDigits(k.val)}</span>
+                    <span class="kpi-sub">${k.sub}</span>
+                </div>
+            `).join("");
+
+            // جدول مقایسه مقاطع (جمع solo + flex + team = total)
+            document.getElementById("managerLevelSummaryBody").innerHTML = LEVELS.map(lvl => {
+                const s = stats.byLevel[lvl];
+                const check = s.solo + s.flex + s.team;
+                return `
+                    <tr>
+                        <td><strong style="color:${LEVEL_META[lvl].color};">${lvl}</strong></td>
+                        <td><span class="num-pill">${toFaDigits(s.total)}</span></td>
+                        <td>${toFaDigits(s.solo)}</td>
+                        <td>${toFaDigits(s.flex)}</td>
+                        <td>${toFaDigits(s.team)}</td>
+                        <td><strong style="color:#34d399;">${toFaDigits(check)} ✓</strong></td>
+                    </tr>
+                `;
+            }).join("");
+
+            // جدول توزیع رشته‌ها
+            document.getElementById("managerFieldSummaryBody").innerHTML = FIELDS.map((f, i) => {
+                const r = stats.byField[f];
+                return `
+                    <tr>
+                        <td>${toFaDigits(i + 1)}</td>
+                        <td><strong style="color:#f5d76e;">${f}</strong></td>
+                        <td>${toFaDigits(r["ابتدایی"])}</td>
+                        <td>${toFaDigits(r["متوسطه اول"])}</td>
+                        <td>${toFaDigits(r["متوسطه دوم"])}</td>
+                        <td>${toFaDigits(r["فنی"])}</td>
+                        <td><span class="num-pill">${toFaDigits(r.total)}</span></td>
+                    </tr>
+                `;
+            }).join("");
+
+            // نمودارهای Chart.js
+            if (typeof Chart === "undefined") {
+                return;
+            }
+            Chart.defaults.font.family = "Vazirmatn";
+            Chart.defaults.color = "#cbd5e1";
+
+            if (barChartInstance) barChartInstance.destroy();
+            barChartInstance = new Chart(document.getElementById("managerBarChart"), {
+                type: "bar",
+                data: {
+                    labels: LEVELS,
+                    datasets: [
+                        { label: "مجموع گرایش‌ها", data: LEVELS.map(l => stats.byLevel[l].total), backgroundColor: "rgba(212,175,55,0.88)", borderRadius: 6 },
+                        { label: "فقط انفرادی", data: LEVELS.map(l => stats.byLevel[l].solo), backgroundColor: "rgba(16,185,129,0.84)", borderRadius: 6 },
+                        { label: "انفرادی یا تیمی", data: LEVELS.map(l => stats.byLevel[l].flex), backgroundColor: "rgba(6,182,212,0.84)", borderRadius: 6 },
+                        { label: "الزاماً تیمی", data: LEVELS.map(l => stats.byLevel[l].team), backgroundColor: "rgba(245,158,11,0.88)", borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "top", labels: { usePointStyle: true, padding: 14 } } },
+                    scales: {
+                        x: { grid: { color: "rgba(255,255,255,0.05)" } },
+                        y: { beginAtZero: true, grid: { color: "rgba(255,255,255,0.06)" } }
+                    }
+                }
+            });
+
+            if (doughnutChartInstance) doughnutChartInstance.destroy();
+            doughnutChartInstance = new Chart(document.getElementById("managerDoughnutChart"), {
+                type: "doughnut",
+                data: {
+                    labels: LEVELS.map(l => `${l} (${toFaDigits(stats.byLevel[l].total)})`),
+                    datasets: [{
+                        data: LEVELS.map(l => stats.byLevel[l].total),
+                        backgroundColor: LEVELS.map(l => LEVEL_META[l].color),
+                        borderColor: "#060b19",
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "62%",
+                    plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 12 } } }
+                }
+            });
+        }
+
+        // ================= خروجی Excel (CSV با BOM فارسی) =================
+        function exportCsv() {
+            const all = getFlattenedItems();
+            const header = ["ردیف", "مقطع", "رشته", "عنوان گرایش", "شرایط شرکت"];
+            const rows = all.map((item, idx) => [
+                idx + 1,
+                item.level,
+                item.field,
+                item.title,
+                item.mode
+            ]);
+            const csv = [header, ...rows]
+                .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+                .join("\r\n");
+
+            const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "noandishan-8th-festival-data.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("فایل Excel (CSV فارسی) دانلود شد!");
+        }
+
+        // ================= ناوبری و تغییر حالت =================
+        function switchAppMode(mode) {
+            appState.appMode = mode;
+            const isStudent = mode === "student";
+            document.getElementById("modeStudentBtn").classList.toggle("active", isStudent);
+            document.getElementById("modeManagerBtn").classList.toggle("active", !isStudent);
+            document.getElementById("studentApp").style.display = isStudent ? "block" : "none";
+            document.getElementById("managerApp").style.display = isStudent ? "none" : "block";
+            if (!isStudent) renderManagerDashboard();
+        }
+
+        function switchStudentSection(sectionId) {
+            appState.activeSection = sectionId;
+            document.querySelectorAll("#studentNav .nav-btn").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.section === sectionId);
+            });
+            document.querySelectorAll("#studentApp .section-view").forEach(sec => {
+                sec.classList.toggle("active", sec.id === sectionId);
+            });
+            if (sectionId === "exploreSection") {
+                buildFilterControls();
+                renderExploreItems();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ================= اتصال رویدادها =================
+        document.addEventListener("DOMContentLoaded", () => {
+            renderHome();
+            buildFilterControls();
+            renderExploreItems();
+            renderGuidelinesAndFaq();
+
+            // سوییچ حالت دانش‌آموزی / مدیریتی
+            document.getElementById("modeStudentBtn").addEventListener("click", () => switchAppMode("student"));
+            document.getElementById("modeManagerBtn").addEventListener("click", () => switchAppMode("manager"));
+
+            // ناوبری بخش‌های دانش‌آموزی
+            document.querySelectorAll("#studentNav .nav-btn").forEach(btn => {
+                btn.addEventListener("click", () => switchStudentSection(btn.dataset.section));
+            });
+
+            // کارت‌های دسترسی سریع صفحه اصلی
+            document.getElementById("goGuidelinesCard").addEventListener("click", () => switchStudentSection("guidelinesSection"));
+            document.getElementById("goBookmarksCard").addEventListener("click", () => {
+                appState.selectedLevel = "همه";
+                appState.selectedField = "همه";
+                appState.selectedType = "bookmarked";
+                switchStudentSection("exploreSection");
+            });
+
+            // فیلترها و نما
+            document.getElementById("searchInput").addEventListener("input", renderExploreItems);
+            document.getElementById("gridModeBtn").addEventListener("click", () => {
+                appState.viewMode = "grid";
+                document.getElementById("gridModeBtn").classList.add("active");
+                document.getElementById("tableModeBtn").classList.remove("active");
+                renderExploreItems();
+            });
+            document.getElementById("tableModeBtn").addEventListener("click", () => {
+                appState.viewMode = "table";
+                document.getElementById("tableModeBtn").classList.add("active");
+                document.getElementById("gridModeBtn").classList.remove("active");
+                renderExploreItems();
+            });
+            document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+                appState.selectedLevel = "همه";
+                appState.selectedField = "همه";
+                appState.selectedType = "all";
+                document.getElementById("searchInput").value = "";
+                buildFilterControls();
+                renderExploreItems();
+            });
+
+            // چاپ و خروجی Excel
+            document.getElementById("printExploreBtn").addEventListener("click", () => window.print());
+            document.getElementById("printManagerBtn").addEventListener("click", () => window.print());
+            document.getElementById("exportAllCsvBtn").addEventListener("click", exportCsv);
+
+            // کپی لینک سامانه
+            document.getElementById("copySiteLinkBtn").addEventListener("click", () => {
+                copyText(window.location.href, "لینک سامانه کپی شد!");
+            });
+
+            // آپلود لوگو
+            const logoTrigger = document.getElementById("logoTrigger");
+            const logoUpload = document.getElementById("logoUpload");
+            logoTrigger.addEventListener("click", () => logoUpload.click());
+            logoTrigger.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") logoUpload.click(); });
+            logoUpload.addEventListener("change", e => {
+                const file = e.target.files[0];
+                if (!file || !file.type.startsWith("image/")) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    const img = document.getElementById("logoImg");
+                    img.src = ev.target.result;
+                    img.style.display = "block";
+                    document.getElementById("logoFallback").style.display = "none";
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // بستن و اشتراک‌گذاری مودال
+            document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+            document.getElementById("detailModal").addEventListener("click", e => {
+                if (e.target.id === "detailModal") closeModal();
+            });
+            document.getElementById("modalCopyFieldBtn").addEventListener("click", () => {
+                if (appState.activeModalItem) {
+                    copyText(appState.activeModalItem.field, `نام رشته «${appState.activeModalItem.field}» کپی شد!`);
+                }
+            });
+            document.getElementById("modalShareBtn").addEventListener("click", () => {
+                if (appState.activeModalItem) shareItem(appState.activeModalItem);
+            });
+        });
+    </script>
+</body>
+</html>
